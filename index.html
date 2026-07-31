@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSwap — Responsive & Functional Web App</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #090314;
+            --bg-card: rgba(25, 14, 46, 0.75);
+            --bg-input: rgba(15, 8, 30, 0.85);
+            --accent-purple: #9d4edd;
+            --accent-violet: #7b2cbf;
+            --accent-glow: #c77dff;
+            --accent-cyan: #00f5d4;
+            --accent-pink: #f72585;
+            --text-primary: #f8f9fa;
+            --text-secondary: #a0a0c0;
+            --border-glow: rgba(157, 78, 221, 0.35);
+            --glass-bg: rgba(20, 10, 38, 0.85);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            background-image: 
+                radial-gradient(circle at 15% 20%, rgba(123, 44, 191, 0.25) 0%, transparent 45%),
+                radial-gradient(circle at 85% 75%, rgba(0, 245, 212, 0.15) 0%, transparent 40%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+        }
+
+        /* Главный адаптивный контейнер */
+        .app-layout {
+            width: 100%;
+            max-width: 1200px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            background: rgba(13, 6, 30, 0.6);
+            border-left: 1px solid rgba(157, 78, 221, 0.15);
+            border-right: 1px solid rgba(157, 78, 221, 0.15);
+        }
+
+        /* Навигация */
+        .navbar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .nav-item svg {
+            width: 22px;
+            height: 22px;
+            stroke: var(--text-secondary);
+            fill: none;
+            stroke-width: 2;
+        }
+
+        .nav-item.active {
+            color: var(--accent-glow);
+        }
+
+        .nav-item.active svg {
+            stroke: var(--accent-glow);
+            filter: drop-shadow(0 0 6px var(--accent-purple));
+        }
+
+        .nav-add-btn {
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-cyan));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(0, 245, 212, 0.4);
+            border: none;
+            cursor: pointer;
+            color: #000;
+            font-weight: 700;
+        }
+
+        /* Область контента */
+        .app-viewport {
+            flex: 1;
+            position: relative;
+            overflow-y: auto;
+        }
+
+        .screen-view {
+            display: none;
+            animation: fadeIn 0.25s ease-in-out;
+        }
+
+        .screen-view.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Формы авторизации */
+        .auth-container {
+            max-width: 420px;
+            margin: 40px auto;
+            padding: 30px 20px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 24px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .auth-title {
+            font-size: 26px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, var(--accent-glow), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .auth-sub {
+            font-size: 13px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .input-group { margin-bottom: 16px; }
+
+        .input-label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--accent-glow);
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-input);
+            border: 1px solid var(--border-glow);
+            border-radius: 14px;
+            color: #fff;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .input-field:focus {
+            border-color: var(--accent-cyan);
+            box-shadow: 0 0 12px rgba(0, 245, 212, 0.3);
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-violet));
+            border: 1px solid var(--accent-glow);
+            color: #fff;
+            border-radius: 16px;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 20px rgba(123, 44, 191, 0.5);
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-action:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 25px rgba(157, 78, 221, 0.6);
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch span {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+
+        /* Карточки товаров */
+        .top-brand {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: 800;
+            background: linear-gradient(90deg, #fff, var(--accent-glow), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-tag {
+            background: rgba(0, 245, 212, 0.1);
+            border: 1px solid rgba(0, 245, 212, 0.3);
+            color: var(--accent-cyan);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .grid-cards {
+            display: grid;
+            gap: 16px;
+        }
+
+        .product-card {
+            background: var(--bg-card);
+            border: 1px solid rgba(157, 78, 221, 0.25);
+            border-radius: 18px;
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent-glow);
+        }
+
+        .card-img-wrap {
+            height: 140px;
+            position: relative;
+            background: #1a0b36;
+        }
+
+        .card-img-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(9, 3, 20, 0.85);
+            color: var(--accent-cyan);
+            font-size: 10px;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 8px;
+            border: 1px solid rgba(0, 245, 212, 0.3);
+        }
+
+        .card-body { padding: 12px; }
+        .card-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+        .card-user { font-size: 11px; color: var(--text-secondary); }
+
+        /* Чат */
+        .chat-box {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            height: 60vh;
+            overflow-y: auto;
+            padding: 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glow);
+            border-radius: 20px;
+        }
+
+        .msg {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 13px;
+            line-height: 1.4;
+        }
+
+        .msg.me {
+            align-self: flex-end;
+            background: linear-gradient(135deg, var(--accent-purple), var(--accent-violet));
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg.other {
+            align-self: flex-start;
+            background: rgba(15, 8, 30, 0.9);
+            border: 1px solid var(--border-glow);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-input-wrap {
+            display: flex;
+            gap: 10px;
+            margin-top: 14px;
+        }
+
+        /* === АДАПТИВНОСТЬ (DESKTOP vs MOBILE) === */
+
+        /* Для ПК и Ноутбуков (> 768px) */
+        @media (min-width: 769px) {
+            .app-layout {
+                flex-direction: row;
+            }
+
+            .navbar {
+                width: 250px;
+                height: 100vh;
+                position: sticky;
+                top: 0;
+                display: flex !important;
+                flex-direction: column;
+                justify-content: flex-start;
+                padding: 30px 16px;
+                gap: 12px;
+                border-right: 1px solid var(--border-glow);
+            }
+
+            .nav-item {
+                width: 100%;
+                padding: 12px 16px;
+                border-radius: 14px;
+                font-size: 14px;
+            }
+
+            .nav-item.active {
+                background: rgba(157, 78, 221, 0.2);
+                border: 1px solid var(--border-glow);
+            }
+
+            .nav-add-btn {
+                width: 100%;
+                height: 48px;
+                border-radius: 14px;
+                margin-top: 10px;
+                font-size: 14px;
+            }
+
+            .app-viewport {
+                padding: 40px;
+            }
+
+            .grid-cards {
+                grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            }
+        }
+
+        /* Для Мобильных устройств (<= 768px) */
+        @media (max-width: 768px) {
+            .navbar {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                height: 65px;
+                display: none;
+                justify-content: space-around;
+                align-items: center;
+                border-top: 1px solid var(--border-glow);
+            }
+
+            .nav-item {
+                flex-direction: column;
+                font-size: 10px;
+                gap: 4px;
+            }
+
+            .nav-add-btn {
+                width: 46px;
+                height: 46px;
+                border-radius: 50%;
+                transform: translateY(-12px);
+            }
+
+            .nav-add-btn span { display: none; } /* Скрываем текст на мобилке */
+
+            .app-viewport {
+                padding: 16px;
+                padding-bottom: 85px;
+            }
+
+            .grid-cards {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-layout">
+    
+    <!-- Навигационная панель -->
+    <div class="navbar" id="app-navbar">
+        <div class="logo" style="margin-bottom: 20px; display: var(--desktop-only, block);">⚡ EcoSwap</div>
+        <button class="nav-item active" onclick="navTo('feed')">
+            <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            <span>Лента</span>
+        </button>
+        <button class="nav-item" onclick="navTo('chat')">
+            <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Чат</span>
+        </button>
+        <button class="nav-add-btn" onclick="navTo('add')">
+            <svg viewBox="0 0 24 24" style="width:22px; height:22px; stroke:#000; fill:none; stroke-width:2.5;"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>+ Создать</span>
+        </button>
+        <button class="nav-item" onclick="navTo('profile')">
+            <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span>Профиль</span>
+        </button>
+    </div>
+
+    <!-- Основная рабочая область -->
+    <div class="app-viewport">
+        
+        <!-- ЭКРАН 1: ВХОД -->
+        <div id="view-login" class="screen-view active">
+            <div class="auth-container">
+                <div class="logo" style="font-size:28px; margin-bottom:12px; text-align:center;">⚡ EcoSwap</div>
+                <div class="auth-title" style="text-align:center;">Вход в аккаунт</div>
+                <div class="auth-sub" style="text-align:center;">Авторизуйтесь для доступа к обменам</div>
+
+                <form onsubmit="handleLogin(event)">
+                    <div class="input-group">
+                        <label class="input-label">Email</label>
+                        <input type="email" id="login-email" class="input-field" placeholder="user@ecoswap.io" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Пароль</label>
+                        <input type="password" id="login-password" class="input-field" placeholder="••••••••" required>
+                    </div>
+                    <button type="submit" class="btn-action">Войти в сервис 🚀</button>
+                </form>
+
+                <div class="auth-switch">
+                    Ещё нет аккаунта? <span onclick="switchScreen('register')">Зарегистрироваться</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 2: РЕГИСТРАЦИЯ -->
+        <div id="view-register" class="screen-view">
+            <div class="auth-container">
+                <div class="logo" style="font-size:28px; margin-bottom:12px; text-align:center;">⚡ EcoSwap</div>
+                <div class="auth-title" style="text-align:center;">Создание аккаунта</div>
+                <div class="auth-sub" style="text-align:center;">Заполните данные для регистрации</div>
+
+                <form onsubmit="handleRegister(event)">
+                    <div class="input-group">
+                        <label class="input-label">Имя пользователя</label>
+                        <input type="text" id="reg-name" class="input-field" placeholder="Alex_Eco" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Email</label>
+                        <input type="email" id="reg-email" class="input-field" placeholder="alex@ecoswap.io" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Пароль</label>
+                        <input type="password" id="reg-pass" class="input-field" placeholder="Создайте пароль" required>
+                    </div>
+                    <button type="submit" class="btn-action">Зарегистрироваться ✨</button>
+                </form>
+
+                <div class="auth-switch">
+                    Уже есть аккаунт? <span onclick="switchScreen('login')">Войти</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 3: ЛЕНТА -->
+        <div id="view-feed" class="screen-view">
+            <div class="top-brand">
+                <div class="logo">EcoSwap</div>
+                <div class="user-tag" id="feed-user-tag">👤 Пользователь</div>
+            </div>
+
+            <div style="background: linear-gradient(135deg, rgba(123,44,191,0.4), rgba(35,12,62,0.7)); border:1px solid var(--border-glow); border-radius:18px; padding:18px; margin-bottom:20px;">
+                <div style="font-weight:700; font-size:15px; margin-bottom:4px;">Эко-активность ⚡</div>
+                <div style="font-size:13px; color:var(--text-secondary);">Сэкономлено углеродного следа: <b style="color:var(--accent-cyan)" id="co2-counter">0.0 кг</b> CO₂</div>
+            </div>
+
+            <div style="font-weight:700; font-size:16px; margin-bottom:14px;">Объявления сообщества</div>
+            <div class="grid-cards" id="feed-items-container"></div>
+        </div>
+
+        <!-- ЭКРАН 4: ДОБАВЛЕНИЕ -->
+        <div id="view-add" class="screen-view">
+            <div class="auth-container" style="max-width:550px; margin:0 auto;">
+                <div class="auth-title" style="font-size:22px; margin-bottom:14px;">Новое объявление</div>
+                <form onsubmit="handleAddItem(event)">
+                    <div class="input-group">
+                        <label class="input-label">Название вещи</label>
+                        <input type="text" id="item-title" class="input-field" placeholder="Например: Смарт-часы" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Категория</label>
+                        <input type="text" id="item-cat" class="input-field" placeholder="Гаджеты / Одежда / Мебель" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Сбережение CO₂ (кг)</label>
+                        <input type="number" step="0.1" id="item-co2" class="input-field" placeholder="3.5" required>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Ссылка на изображение (URL)</label>
+                        <input type="url" id="item-img" class="input-field" placeholder="https://..." required>
+                    </div>
+                    <button type="submit" class="btn-action">Опубликовать объявление 🚀</button>
+                </form>
+            </div>
+        </div>
+
+        <!-- ЭКРАН 5: ЧАТ -->
+        <div id="view-chat" class="screen-view">
+            <div class="auth-title" style="font-size:20px; margin-bottom:14px;">Общий чат обмена</div>
+            <div class="chat-box" id="chat-messages"></div>
+            <form class="chat-input-wrap" onsubmit="handleSendMsg(event)">
+                <input type="text" id="chat-input" class="input-field" placeholder="Напишите сообщение..." required>
+                <button type="submit" class="btn-action" style="width: auto; padding: 0 24px; margin:0;">➔</button>
+            </form>
+        </div>
+
+        <!-- ЭКРАН 6: ПРОФИЛЬ -->
+        <div id="view-profile" class="screen-view">
+            <div class="auth-container" style="max-width:480px; text-align:center;">
+                <div style="width:72px; height:72px; border-radius:50%; background:linear-gradient(135deg, var(--accent-pink), var(--accent-purple)); display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:800; margin:0 auto 14px auto; border:2px solid var(--accent-cyan);" id="profile-avatar">
+                    U
+                </div>
+                <h2 style="font-size:20px;" id="profile-name">Имя Пользователя</h2>
+                <p style="font-size:13px; color:var(--accent-glow); margin-bottom:20px;" id="profile-email">email@ecoswap.io</p>
+
+                <div style="background:var(--bg-input); padding:16px; border-radius:16px; border:1px solid var(--border-glow); margin-bottom:20px; text-align:left;">
+                    <div style="font-size:12px; color:var(--text-secondary);">Статус системы:</div>
+                    <div style="font-size:13px; font-weight:700; color:var(--accent-cyan);">Сессия активна (БД LocalStorage)</div>
+                </div>
+
+                <button class="btn-action" onclick="handleLogout()" style="background:linear-gradient(135deg, #f72585, #7b2cbf);">Выйти из аккаунта 🚪</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // === ЛОКАЛЬНАЯ БАЗА ДАННЫХ (LOCALSTORAGE) ===
+    const DB = {
+        getUsers: () => JSON.parse(localStorage.getItem('ecoswap_users') || '[]'),
+        saveUsers: (users) => localStorage.setItem('ecoswap_users', JSON.stringify(users)),
+        
+        getItems: () => JSON.parse(localStorage.getItem('ecoswap_items') || '[]'),
+        saveItems: (items) => localStorage.setItem('ecoswap_items', JSON.stringify(items)),
+
+        getMessages: () => JSON.parse(localStorage.getItem('ecoswap_chat') || '[]'),
+        saveMessages: (msgs) => localStorage.setItem('ecoswap_chat', JSON.stringify(msgs)),
+
+        getCurrentUser: () => JSON.parse(localStorage.getItem('ecoswap_session') || 'null'),
+        setCurrentUser: (user) => localStorage.setItem('ecoswap_session', JSON.stringify(user))
+    };
+
+    // Начальные тестовые данные
+    if (DB.getItems().length === 0) {
+        DB.saveItems([
+            { id: 1, title: 'Ретро Камера Зенит', category: 'Гаджеты', co2: '4.2', user: 'Александра', img: 'https://images.unsplash.com/photo-1526170375885-4d8ecf77b99f?w=500' },
+            { id: 2, title: 'Скандинавское Кресло', category: 'Мебель', co2: '8.5', user: 'Михаил', img: 'https://images.unsplash.com/photo-1567538096630-e0c55bd6374c?w=500' }
+        ]);
+    }
+
+    if (DB.getMessages().length === 0) {
+        DB.saveMessages([
+            { user: 'Елена', text: 'Привет всем! Кто-то меняет электросамокаты?' },
+            { user: 'Михаил', text: 'Привет! Я добавил кресло в ленту, зацените.' }
+        ]);
+    }
+
+    // Переключение экранов
+    function switchScreen(screenId) {
+        document.querySelectorAll('.screen-view').forEach(s => s.classList.remove('active'));
+        document.getElementById('view-' + screenId).classList.add('active');
+        
+        const navbar = document.getElementById('app-navbar');
+        if (['login', 'register'].includes(screenId)) {
+            navbar.style.display = 'none';
+        } else {
+            navbar.style.display = (window.innerWidth <= 768) ? 'flex' : 'flex';
+        }
+    }
+
+    function navTo(screenId) {
+        switchScreen(screenId);
+        
+        // Обновление подсветки активных кнопок
+        document.querySelectorAll('.nav-item').forEach(btn => btn.classList.remove('active'));
+        const activeBtn = Array.from(document.querySelectorAll('.nav-item')).find(b => b.getAttribute('onclick')?.includes(screenId));
+        if (activeBtn) activeBtn.classList.add('active');
+
+        if (screenId === 'feed') renderFeed();
+        if (screenId === 'profile') renderProfile();
+        if (screenId === 'chat') renderChat();
+    }
+
+    // Регистрация
+    function handleRegister(e) {
+        e.preventDefault();
+        const name = document.getElementById('reg-name').value;
+        const email = document.getElementById('reg-email').value;
+        const pass = document.getElementById('reg-pass').value;
+
+        const users = DB.getUsers();
+        if (users.find(u => u.email === email)) {
+            alert('Пользователь с таким Email уже существует!');
+            return;
+        }
+
+        const newUser = { id: Date.now(), name, email, pass, co2Saved: 0 };
+        users.push(newUser);
+        DB.saveUsers(users);
+        DB.setCurrentUser(newUser);
+
+        alert('Регистрация завершена успешно!');
+        initApp();
+    }
+
+    // Авторизация
+    function handleLogin(e) {
+        e.preventDefault();
+        const email = document.getElementById('login-email').value;
+        const pass = document.getElementById('login-password').value;
+
+        const users = DB.getUsers();
+        const user = users.find(u => u.email === email && u.pass === pass);
+
+        if (!user) {
+            alert('Неверный Email или пароль!');
+            return;
+        }
+
+        DB.setCurrentUser(user);
+        initApp();
+    }
+
+    // Выход
+    function handleLogout() {
+        localStorage.removeItem('ecoswap_session');
+        switchScreen('login');
+    }
+
+    // Отрисовка Ленты
+    function renderFeed() {
+        const user = DB.getCurrentUser();
+        if (user) {
+            document.getElementById('feed-user-tag').innerText = '👤 ' + user.name;
+            document.getElementById('co2-counter').innerText = user.co2Saved + ' кг';
+        }
+
+        const items = DB.getItems();
+        const container = document.getElementById('feed-items-container');
+        container.innerHTML = items.map(item => `
+            <div class="product-card">
+                <div class="card-img-wrap">
+                    <span class="card-tag">-${item.co2}kg CO₂</span>
+                    <img src="${item.img}" alt="img" onerror="this.src='https://images.unsplash.com/photo-1560343090-f0409e92791a?w=500'">
+                </div>
+                <div class="card-body">
+                    <div class="card-title">${item.title}</div>
+                    <div class="card-user">👤 ${item.user}</div>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    // Создание объявления
+    function handleAddItem(e) {
+        e.preventDefault();
+        const user = DB.getCurrentUser();
+        const title = document.getElementById('item-title').value;
+        const category = document.getElementById('item-cat').value;
+        const co2 = document.getElementById('item-co2').value;
+        const img = document.getElementById('item-img').value;
+
+        const items = DB.getItems();
+        items.unshift({ id: Date.now(), title, category, co2, user: user.name, img });
+        DB.saveItems(items);
+
+        // Обновление баллов CO2
+        user.co2Saved = (parseFloat(user.co2Saved || 0) + parseFloat(co2)).toFixed(1);
+        DB.setCurrentUser(user);
+        
+        // Обновляем пользователя в общем списке
+        const users = DB.getUsers();
+        const uIdx = users.findIndex(u => u.email === user.email);
+        if (uIdx !== -1) { users[uIdx] = user; DB.saveUsers(users); }
+
+        alert('Объявление опубликовано!');
+        navTo('feed');
+    }
+
+    // Отрисовка Профиля
+    function renderProfile() {
+        const user = DB.getCurrentUser();
+        if (user) {
+            document.getElementById('profile-name').innerText = user.name;
+            document.getElementById('profile-email').innerText = user.email;
+            document.getElementById('profile-avatar').innerText = user.name.charAt(0).toUpperCase();
+        }
+    }
+
+    // Отрисовка Чата
+    function renderChat() {
+        const msgs = DB.getMessages();
+        const user = DB.getCurrentUser();
+        const container = document.getElementById('chat-messages');
+        
+        container.innerHTML = msgs.map(m => `
+            <div class="msg ${m.user === user.name ? 'me' : 'other'}">
+                <b>${m.user}:</b> ${m.text}
+            </div>
+        `).join('');
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // Отправка Сообщения
+    function handleSendMsg(e) {
+        e.preventDefault();
+        const user = DB.getCurrentUser();
+        const input = document.getElementById('chat-input');
+        const msgs = DB.getMessages();
+
+        msgs.push({ user: user.name, text: input.value });
+        DB.saveMessages(msgs);
+        input.value = '';
+        renderChat();
+    }
+
+    // Инициализация при старте
+    function initApp() {
+        const user = DB.getCurrentUser();
+        if (user) {
+            navTo('feed');
+        } else {
+            switchScreen('login');
+        }
+    }
+
+    initApp();
+</script>
+
+</body>
+</html>
